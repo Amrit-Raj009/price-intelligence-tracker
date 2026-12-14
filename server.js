@@ -3,7 +3,7 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const express = require("express");
 const cors = require("cors");
-const Product = require("./models/Product");
+const Product = require("./models/product");
 
 const app = express();
 const PORT = 5000;
