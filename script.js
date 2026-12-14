@@ -1,3 +1,6 @@
+
+const API_URL = "https://price-intelligence-tracker-xnor.onrender.com/api/products";
+
 const searchInput = document.getElementById("searchInput");
 const sortPrice = document.getElementById("sortPrice");
 const nameInput = document.getElementById("productName");
@@ -9,13 +12,11 @@ const averagePrice = document.getElementById("averagePrice");
 const highestPrice = document.getElementById("highestPrice");
 const clearAllBtn = document.getElementById("clearAllBtn");
 
-let products =  [];
+let products = [];
 
+// Display products
 function displayProducts() {
     productList.innerHTML = "";
-    //if (filteredProducts.length === 0) {
-   // productList.innerHTML = "<li>No products found!</li>";
-//}
 
     const searchText = searchInput.value.toLowerCase();
 
@@ -34,11 +35,8 @@ function displayProducts() {
             return b.price - a.price;
         });
     }
-   
+
     filteredProducts.forEach(function(product) {
-
-        const index = products.indexOf(product);
-
         const listItem = document.createElement("li");
         listItem.textContent = product.name + " - ₹" + product.price;
 
@@ -63,8 +61,8 @@ function displayProducts() {
     });
 }
 
-clearAllBtn.addEventListener("click", async function () {
-
+// Clear all products
+clearAllBtn.addEventListener("click", async function() {
     const confirmClear = confirm(
         "Are you sure you want to delete all products?"
     );
@@ -72,12 +70,9 @@ clearAllBtn.addEventListener("click", async function () {
     if (!confirmClear) return;
 
     try {
-        const response = await fetch(
-            "http://localhost:5000/api/products",
-            {
-                method: "DELETE"
-            }
-        );
+        const response = await fetch(API_URL, {
+            method: "DELETE"
+        });
 
         const data = await response.json();
 
@@ -93,22 +88,18 @@ clearAllBtn.addEventListener("click", async function () {
         console.error("Clear All Error:", error);
         alert(error.message);
     }
-
 });
 
+// Dashboard statistics
 function updateDashboard() {
-
-    // Total number of products
     totalProducts.textContent = products.length;
 
-    // Calculate total price
     let total = 0;
 
     products.forEach(function(product) {
-        total = total + product.price;
+        total += product.price;
     });
 
-    // Calculate average price
     let average = 0;
 
     if (products.length > 0) {
@@ -117,7 +108,6 @@ function updateDashboard() {
 
     averagePrice.textContent = "₹" + average.toFixed(2);
 
-    // Find highest price
     let highest = 0;
 
     products.forEach(function(product) {
@@ -128,11 +118,8 @@ function updateDashboard() {
 
     highestPrice.textContent = "₹" + highest;
 }
-updateDashboard();
 
-// Display saved products when page opens
-
-
+// Delete product
 async function deleteProduct(id) {
     const confirmDelete = confirm(
         "Are you sure you want to delete this product?"
@@ -141,12 +128,9 @@ async function deleteProduct(id) {
     if (!confirmDelete) return;
 
     try {
-        const response = await fetch(
-            `http://localhost:5000/api/products/${id}`,
-            {
-                method: "DELETE"
-            }
-        );
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
 
         const data = await response.json();
 
@@ -164,17 +148,17 @@ async function deleteProduct(id) {
     }
 }
 
-
-displayProducts();
+// Search products
 searchInput.addEventListener("input", function() {
     displayProducts();
 });
+
+// Sort products
 sortPrice.addEventListener("change", function() {
     displayProducts();
 });
 
-
-
+// Edit product
 async function editProduct(id) {
     const product = products.find(p => p._id === id);
 
@@ -202,19 +186,16 @@ async function editProduct(id) {
     }
 
     try {
-        const response = await fetch(
-            `http://localhost:5000/api/products/${id}`,
-            {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    name: newName.trim(),
-                    price: Number(newPrice)
-                })
-            }
-        );
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: newName.trim(),
+                price: Number(newPrice)
+            })
+        });
 
         const data = await response.json();
 
@@ -232,8 +213,7 @@ async function editProduct(id) {
     }
 }
 
-
-
+// Add product
 addButton.addEventListener("click", async function() {
     const name = nameInput.value.trim();
     const price = Number(priceInput.value);
@@ -244,7 +224,7 @@ addButton.addEventListener("click", async function() {
     }
 
     try {
-        const response = await fetch("http://localhost:5000/api/products", {
+        const response = await fetch(API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -269,15 +249,15 @@ addButton.addEventListener("click", async function() {
         await getProductsFromBackend();
 
     } catch (error) {
-        console.log("Backend Error:", error);
-        alert("Could not connect to backend");
+        console.error("Backend Error:", error);
+        alert("Could not connect to backend: " + error.message);
     }
 });
 
-
+// Fetch products from backend
 async function getProductsFromBackend() {
     try {
-        const response = await fetch("http://localhost:5000/api/products");
+        const response = await fetch(API_URL);
 
         if (!response.ok) {
             throw new Error("Failed to fetch products");
@@ -290,12 +270,9 @@ async function getProductsFromBackend() {
         updateDashboard();
 
     } catch (error) {
-        console.log("Backend Error:", error);
+        console.error("Backend Error:", error);
     }
 }
 
-// Temporary testing
-
-
-
+// Load products when page opens
 getProductsFromBackend();
